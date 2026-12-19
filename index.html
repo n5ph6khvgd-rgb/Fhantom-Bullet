@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>e ソードアート・オンライン ファントム・バレット</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<main id="pachinkoMachine">
+
+    <!-- スタート画面 -->
+    <section id="titleScreen" class="screen">
+
+        <div class="title-background">
+
+            <div class="title-logo">
+                <div class="title-small">e PACHINKO</div>
+
+                <h1>
+                    SWORD ART<br>
+                    ONLINE
+                </h1>
+
+                <div class="title-subtitle">
+                    PHANTOM BULLET
+                </div>
+            </div>
+
+            <div class="title-character">
+                PHANTOM BULLET
+            </div>
+
+            <button id="startButton">
+                
+                TOUCH TO START
+            </button>
+<button id="historyButton" class="history-button">
+    過去の記録
+</button>
+            <div class="title-version">
+                PACHINKO SIMULATOR
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- 実機画面 -->
+    <section id="gameScreen" class="screen" hidden>
+<button id="backToTitleButton">スタート画面へ戻る</button>
+        <header class="machine-header">
+            <div class="machine-title">
+                SWORD ART ONLINE
+            </div>
+            <div class="machine-subtitle">
+                PHANTOM BULLET
+            </div>
+        </header>
+
+        <section id="gameBoard">
+
+            <img
+                src="phantom_bullet_board_reference.png"
+                id="boardImage"
+                alt="実機盤面"
+            >
+
+            <div id="lcdScreen">
+
+                <div id="reelDisplay">
+                    <div class="reel">7</div>
+                    <div class="reel">3</div>
+                    <div class="reel">7</div>
+                </div>
+
+                <div id="effectDisplay"></div>
+
+                <div id="gameStatus">
+                    通常時
+                </div>
+
+            </div>
+
+            <div id="holdArea">
+    <div class="hold-header">
+        <span class="hold-title">保留</span>
+        <span id="holdCount">0 / 4</span>
+    </div>
+    <div id="holdLamps">
+        <div class="hold-lamp"></div>
+        <div class="hold-lamp"></div>
+        <div class="hold-lamp"></div>
+        <div class="hold-lamp"></div>
+    </div>
+</div>
+
+        </section>
+
+
+     <section class="game-information">
+    <div class="info-box">
+        <span>発射数</span>
+        <strong id="shotCount">0</strong>
+    </div>
+
+    <div class="info-box">
+        <span>回転数</span>
+        <strong id="rotationCount">0</strong>
+    </div>
+
+    <div class="info-box">
+        <span>投資金額</span>
+        <strong id="launchCost">−0円</strong>
+    </div>
+
+    <div class="info-box">
+        <span>出玉換算</span>
+        <strong id="payoutMoney">＋0円</strong>
+    </div>
+
+    <div class="info-box">
+        <span>現在収支</span>
+        <strong id="balance">0円</strong>
+    </div>
+</section>
+
+
+        <section class="control-area">
+
+            <div class="handle-label">発射ハンドル</div>
+            <button id="autoLaunchButton">自動発射：OFF</button>
+            <button id="speedButton">2倍速：OFF</button>
+            <button id="launchHandle">
+                <div class="handle-inner">
+                    <span>HOLD</span>
+                </div>
+            </button>
+
+            <div id="launchStatus">停止中</div>
+
+        </section>
+
+    </section>
+    <!-- リザルト画面 -->
+    <section id="resultScreen" class="screen" hidden>
+
+        <div class="result-background">
+
+            <div class="result-header">
+                <div class="result-title">PLAY RESULT</div>
+                <div class="result-subtitle">
+                    SWORD ART ONLINE - PHANTOM BULLET
+                </div>
+            </div>
+
+            <div class="result-panel">
+
+                <div class="result-setting">
+                    <span>設定</span>
+                    <strong id="resultSetting">設定1</strong>
+                </div>
+
+                <div class="result-time">
+                    <span>RUSH 継続時間</span>
+                    <strong id="resultDuration">00:00:00</strong>
+                </div>
+
+                <div class="result-section-title">
+                    RUSH DATA
+                </div>
+
+                <div class="result-row">
+                    <span>BoB予選</span>
+                    <strong>
+                        <span id="resultPreliminaryCount">0</span>回
+                        ／
+                        <span id="resultPreliminaryBalls">0</span>玉
+                    </strong>
+                </div>
+
+                <div class="result-row">
+                    <span>BoB FINALS</span>
+                    <strong>
+                        <span id="resultFinalsCount">0</span>回
+                        ／
+                        <span id="resultFinalsBalls">0</span>玉
+                    </strong>
+                </div>
+
+                <div class="result-row">
+                    <span>VSキリト</span>
+                    <strong>
+                        <span id="resultKiritoCount">0</span>回
+                        ／
+                        <span id="resultKiritoBalls">0</span>玉
+                    </strong>
+                </div>
+
+                <div class="result-row">
+                    <span>VSデス・ガン</span>
+                    <strong>
+                        <span id="resultDeathGunCount">0</span>回
+                        ／
+                        <span id="resultDeathGunBalls">0</span>玉
+                    </strong>
+                </div>
+
+                <div class="result-row">
+                    <span>ジ・エンド</span>
+                    <strong>
+                        <span id="resultTheEndCount">0</span>回
+                        ／
+                        <span id="resultTheEndBalls">0</span>玉
+                    </strong>
+                </div>
+
+                <div class="result-total">
+                    <span>TOTAL PAYOUT</span>
+                    <strong id="resultTotalBalls">0</strong>
+                    <span class="result-unit">玉</span>
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+</main>
+<!-- 過去の記録画面 -->
+<section id="historyScreen" class="screen" style="display: none;">
+
+    <div class="history-container">
+
+        <h1>過去の記録</h1>
+        <p class="history-subtitle">PREVIOUS BONUS RECORDS</p>
+
+        <div class="history-summary">
+            大当り回数：
+            <strong id="historyTotalCount">0</strong> 回
+        </div>
+
+        <div class="history-table-wrapper">
+            <table class="history-table">
+                <thead>
+                    <tr>
+                        <th>No.</th>
+                        <th>大当り回転数</th>
+                        <th>獲得玉数</th>
+                        <th>日時</th>
+                    </tr>
+                </thead>
+
+                <tbody id="historyTableBody">
+                </tbody>
+            </table>
+        </div>
+
+        <button id="historyBackButton">
+            戻る
+        </button>
+
+    </div>
+
+</section>
+<script src="script.js"></script>
+
+</body>
+</html>
