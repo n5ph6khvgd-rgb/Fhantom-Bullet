@@ -86,8 +86,7 @@ const game = {
 
     isSpecialZone: false,
 isPhantom: false,
-pendingPhantom: false,
-pendingPhantom: false,
+
     investment: 0,
     payoutBalls: 0,
     // リザルト記録
@@ -936,11 +935,6 @@ playRightSlot(hit, () => {
 
         // 3回すべてハズレ
         resetRightMode();
-
-        $("gameStatus").textContent =
-            `${modeText}終了・通常時`;
-
-        showEffect(`${modeText}終了`);
 
     }
 
