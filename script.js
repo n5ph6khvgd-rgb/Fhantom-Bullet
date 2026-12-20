@@ -61,6 +61,8 @@ const SETTINGS = [
 ======================================== */
 
 const game = {
+    pendingPhantom: false,
+    
     holdResults: [],
     isLaunching: false,
     launchTimer: null,
@@ -84,6 +86,8 @@ const game = {
 
     isSpecialZone: false,
 isPhantom: false,
+pendingPhantom: false,
+pendingPhantom: false,
     investment: 0,
     payoutBalls: 0,
     // リザルト記録
@@ -679,39 +683,44 @@ function runTheEndLottery() {
 
     const result = Math.random();
 
-    gameTimeout(() => {
+    playRightSlot(result < 0.61, () => {
 
-        // 60%：1500玉＋ジ・エンド継続
+        // 60%：1500玉＋継続
         if (result < 0.60) {
 
             game.payoutBalls += 1500;
-recordRushPayout("theEnd", 1500);
+            recordRushPayout("theEnd", 1500);
+
             showEffect("＋1500玉！");
+
             $("gameStatus").textContent =
                 "Phantom BREAK ジ・エンド継続";
 
         }
 
-        // 1%：300玉＋ジ・エンド継続
+        // 1%：300玉＋継続
         else if (result < 0.61) {
 
             game.payoutBalls += 300;
-recordRushPayout("theEnd", 300);
+            recordRushPayout("theEnd", 300);
+
             showEffect("＋300玉！");
+
             $("gameStatus").textContent =
                 "Phantom BREAK ジ・エンド継続";
 
         }
 
-        // 39%：300玉＋VSデス・ガンに戻る
+        // 39%：300玉＋VSデス・ガン
         else {
 
             game.payoutBalls += 300;
-recordRushPayout("theEnd", 300);
+            recordRushPayout("theEnd", 300);
+
             showEffect("＋300玉！");
+
             $("gameStatus").textContent =
                 "Phantom BREAK VSデス・ガン復帰！";
-
         }
 
         updateInformation();
@@ -730,7 +739,7 @@ recordRushPayout("theEnd", 300);
 
         }, 1000);
 
-    }, 700);
+    });
 }
 
 /* ========================================
@@ -744,21 +753,20 @@ function resetRightMode() {
     game.isSpecialZone = false;
     game.rightMode = null;
 
+    // 発射と自動発射を停止
+    disableAutoLaunch();
+
     // 大当り履歴を保存
     finishBonusRecord();
 
     // 回転数リセット
     game.rotationCount = 0;
-
     updateInformation();
 
-    // PHANTOM MODE突入抽選（12.5%）
-    if (Math.random() < 0.125) {
+    // PHANTOM MODE裏抽選（12.5%）
+    game.pendingPhantom = Math.random() < 0.125;
 
-        enterPhantomMode();
-        return;
-    }
-
+    // 必ずリザルト画面へ
     showResultScreen();
 }
 
@@ -796,7 +804,65 @@ recordRushStart("preliminary");
     "RIGHT START！！"
 ]);
 }
+/* ========================================
+   右打ち抽選・スロット演出
+======================================== */
 
+function playRightSlot(hit, callback) {
+
+    const reels = [...document.querySelectorAll(".reel")];
+
+    // スロット回転開始
+    reels.forEach(reel => {
+        reel.classList.remove("stopped");
+        reel.classList.add("spinning");
+    });
+
+    // 停止図柄
+    let numbers;
+
+    if (hit) {
+        numbers = [7, 7, 7];
+    } else {
+        numbers = [
+            Math.floor(Math.random() * 9) + 1,
+            Math.floor(Math.random() * 9) + 1,
+            Math.floor(Math.random() * 9) + 1
+        ];
+
+        // ハズレ時は3つ揃わないようにする
+        while (
+            numbers[0] === numbers[1] &&
+            numbers[1] === numbers[2]
+        ) {
+            numbers[2] = Math.floor(Math.random() * 9) + 1;
+        }
+    }
+
+    // 左停止
+    gameTimeout(() => {
+        reels[0].classList.remove("spinning");
+        reels[0].textContent = numbers[0];
+        reels[0].classList.add("stopped");
+    }, 500);
+
+    // 右停止
+    gameTimeout(() => {
+        reels[2].classList.remove("spinning");
+        reels[2].textContent = numbers[2];
+        reels[2].classList.add("stopped");
+    }, 1000);
+
+    // 中央停止
+    gameTimeout(() => {
+        reels[1].classList.remove("spinning");
+        reels[1].textContent = numbers[1];
+        reels[1].classList.add("stopped");
+
+        if (callback) callback();
+
+    }, 1500);
+}
 /* ========================================
    右打ち抽選
 ======================================== */
@@ -849,36 +915,36 @@ function runRightLottery() {
 
         const hit = Math.random() < chance;
 
-        gameTimeout(() => {
+playRightSlot(hit, () => {
 
-            if (hit) {
+    if (hit) {
 
-                if (isFinals) {
-                    bobFinalsHit();
-                } else {
-                    bobLotteryHit();
-                }
+        if (isFinals) {
+            bobFinalsHit();
+        } else {
+            bobLotteryHit();
+        }
 
-                return;
-            }
+        return;
+    }
 
-            if (game.bobDrawIndex < 3) {
+    if (game.bobDrawIndex < 3) {
 
-                gameTimeout(nextDraw, 1000);
+        gameTimeout(nextDraw, 1000);
 
-            } else {
+    } else {
 
-                // 3回すべてハズレ
-                resetRightMode();
+        // 3回すべてハズレ
+        resetRightMode();
 
-                $("gameStatus").textContent =
-                    `${modeText}終了・通常時`;
+        $("gameStatus").textContent =
+            `${modeText}終了・通常時`;
 
-                showEffect(`${modeText}終了`);
+        showEffect(`${modeText}終了`);
 
-            }
+    }
 
-        }, 1000);
+});
     }
 
     nextDraw();
@@ -1023,40 +1089,36 @@ function runBonusLottery() {
     game.isBonusDrawing = true;
 
     const result = Math.random();
+    const hit = result < 0.61;
 
-    gameTimeout(() => {
+    playRightSlot(hit, () => {
 
-        // 60%：1500玉＋継続
         if (result < 0.60) {
 
             game.payoutBalls += 1500;
-recordRushPayout("kirito", 1500);
+            recordRushPayout("kirito", 1500);
+
             showEffect("＋1500玉！");
             $("gameStatus").textContent =
                 "Phantom BREAK VSキリト継続";
 
-        }
-
-        // 1%：300玉＋継続
-        else if (result < 0.61) {
+        } else if (result < 0.61) {
 
             game.payoutBalls += 300;
-recordRushPayout("kirito", 300);
+            recordRushPayout("kirito", 300);
+
             showEffect("＋300玉！");
             $("gameStatus").textContent =
                 "Phantom BREAK VSキリト継続";
 
-        }
-
-        // 39%：300玉＋BoB FINALS
-        else {
+        } else {
 
             game.payoutBalls += 300;
-recordRushPayout("kirito", 300);
+            recordRushPayout("kirito", 300);
+
             showEffect("＋300玉！");
             $("gameStatus").textContent =
                 "BoB FINALS突入！";
-
         }
 
         updateInformation();
@@ -1068,14 +1130,13 @@ recordRushPayout("kirito", 300);
                 startBobFinals();
             } else {
                 game.isBonusDrawing = false;
-
                 $("gameStatus").textContent =
                     "Phantom BREAK VSキリト";
             }
 
         }, 1000);
 
-    }, 700);
+    });
 }
 
 
@@ -1091,47 +1152,50 @@ function runDeathGunLottery() {
 
     const result = Math.random();
 
-    // 60%：1500玉＋追加1/6抽選
-    if (result < 0.60) {
+    playRightSlot(result < 0.61, () => {
 
-        gameTimeout(() => {
+        // 60%：1500玉＋追加1/6抽選
+        if (result < 0.60) {
 
             game.payoutBalls += 1500;
-recordRushPayout("deathGun", 1500);
+            recordRushPayout("deathGun", 1500);
+
             updateInformation();
             updateBonusBallDisplay();
 
             showEffect("＋1500玉！");
 
-            const endHit = Math.random() < 1 / 6;
-
+            // 追加1/6抽選
             gameTimeout(() => {
 
-                if (endHit) {
+                const endHit = Math.random() < 1 / 6;
+
+                playRightSlot(endHit, () => {
+
+                    if (endHit) {
+                        game.isBonusDrawing = false;
+                        startTheEnd();
+                        return;
+                    }
+
                     game.isBonusDrawing = false;
-                    startTheEnd();
-                    return;
-                }
 
-                game.isBonusDrawing = false;
+                    $("gameStatus").textContent =
+                        "Phantom BREAK VSデス・ガン";
 
-                $("gameStatus").textContent =
-                    "Phantom BREAK VSデス・ガン";
+                });
 
             }, 1000);
 
-        }, 700);
+            return;
+        }
 
-        return;
-    }
-
-    // 1%：300玉＋VSデス・ガン継続
-    if (result < 0.61) {
-
-        gameTimeout(() => {
+        // 1%：300玉＋継続
+        if (result < 0.61) {
 
             game.payoutBalls += 300;
-recordRushPayout("deathGun", 300);
+            recordRushPayout("deathGun", 300);
+
             updateInformation();
             updateBonusBallDisplay();
 
@@ -1142,16 +1206,13 @@ recordRushPayout("deathGun", 300);
             $("gameStatus").textContent =
                 "Phantom BREAK VSデス・ガン";
 
-        }, 700);
+            return;
+        }
 
-        return;
-    }
-
-    // 39%：300玉＋BoB FINALS
-    gameTimeout(() => {
-
+        // 39%：300玉＋BoB FINALS
         game.payoutBalls += 300;
-recordRushPayout("deathGun", 300);
+        recordRushPayout("deathGun", 300);
+
         updateInformation();
         updateBonusBallDisplay();
 
@@ -1159,9 +1220,9 @@ recordRushPayout("deathGun", 300);
 
         gameTimeout(() => {
             startBobFinals();
-        }, 1500);
+        }, 1000);
 
-    }, 700);
+    });
 }
 
 /* ========================================
@@ -1620,7 +1681,29 @@ function setupHandle() {
     handle.addEventListener("lostpointercapture", stopLaunching);
 }
 
+$("resultReturnButton").addEventListener("click", () => {
 
+    $("resultScreen").hidden = true;
+    $("gameScreen").hidden = false;
+
+    if (game.pendingPhantom) {
+
+        game.pendingPhantom = false;
+
+        enterPhantomMode();
+
+    } else {
+
+        game.isPhantom = false;
+
+        $("gameStatus").textContent = "通常時";
+        $("rotationCount").style.color = "";
+        $("speedButton").textContent = "2倍速：OFF";
+
+        showEffect("");
+    }
+
+});
 /* ========================================
    初期化
 ======================================== */
